@@ -1,0 +1,340 @@
+/* WooCommerce checkout layout. Loaded only when the feature is enabled. */
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table th.product-name,
+body.woocommerce-checkout .woocommerce-checkout-review-order-table td.product-name {
+    width: 78%;
+    max-width: none !important;
+    padding-inline-end: 10px !important;
+    text-align: left;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table th.product-total,
+body.woocommerce-checkout .woocommerce-checkout-review-order-table td.product-total {
+    width: 22%;
+    padding-inline-end: 10px !important;
+    text-align: right;
+    white-space: nowrap;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-media {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-thumbnail {
+    display: block;
+    width: 64px !important;
+    height: 64px !important;
+    max-width: none !important;
+    margin: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: contain !important;
+    border-radius: 8px;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0;
+    margin: 4px 0 0 !important;
+    font-size: 0.86em;
+    line-height: 1.35;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation > dt,
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation > dd {
+    display: inline !important;
+    float: none !important;
+    clear: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation > dt {
+    font-weight: 600;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation > dt:not(:first-of-type)::before {
+    content: "|";
+    display: inline-block;
+    margin: 0 6px;
+    color: currentColor;
+    font-weight: 400;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation > dd {
+    margin-left: 3px !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-name > dl.variation > dd p {
+    display: inline !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-quantity {
+    position: absolute;
+    z-index: 2;
+    top: -7px;
+    right: -7px;
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/*
+ * Product rows give the name as much room as possible. The shipping row becomes an
+ * independent grid so its methods can use most of the available width.
+ */
+body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping {
+    display: grid;
+    grid-template-columns: minmax(100px, 32%) minmax(0, 68%);
+    align-items: start;
+    width: 128.205128% !important;
+    max-width: none !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping > th,
+body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping > td {
+    display: block;
+    width: auto !important;
+    min-width: 0;
+    max-width: none !important;
+    text-align: left;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping > td {
+    padding-inline-end: 10px !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .woocommerce-shipping-methods {
+    width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: right;
+}
+
+body.woocommerce-checkout.posu-checkout-shipping-updating .woocommerce-checkout-review-order-table .woocommerce-shipping-methods {
+    pointer-events: none;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .woocommerce-shipping-methods li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    justify-items: end;
+    gap: 0 8px;
+    width: 100%;
+    text-align: right;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .woocommerce-shipping-methods li > input.shipping_method {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin: 3px 0 0 !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .woocommerce-shipping-methods label {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .woocommerce-shipping-methods .amount,
+body.woocommerce-checkout .woocommerce-checkout-review-order-table .woocommerce-shipping-methods .amount bdi {
+    display: inline-block !important;
+    white-space: nowrap !important;
+}
+
+body.woocommerce-checkout .woocommerce-checkout-review-order-table tfoot td {
+    padding-inline-end: 10px !important;
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+/* Keep the checkout still while WooCommerce recalculates a newly selected rate. */
+body.woocommerce-checkout.posu-checkout-shipping-updating form.checkout .blockUI.blockOverlay {
+    background: transparent !important;
+    opacity: 1 !important;
+}
+
+body.woocommerce-checkout.posu-checkout-shipping-updating .woocommerce-checkout-review-order-table tr.order-total > td {
+    position: relative;
+}
+
+body.woocommerce-checkout.posu-checkout-shipping-updating .woocommerce-checkout-review-order-table tr.order-total > td .amount {
+    visibility: hidden !important;
+}
+
+body.woocommerce-checkout.posu-checkout-shipping-updating .woocommerce-checkout-review-order-table tr.order-total > td::after {
+    position: absolute;
+    inset-inline-end: 10px;
+    top: 50%;
+    width: 64px;
+    height: 1em;
+    border-radius: 4px;
+    background: #e2e5e9;
+    content: '';
+    transform: translateY(-50%);
+    animation: posu-checkout-total-loading 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes posu-checkout-total-loading {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.woocommerce-checkout.posu-checkout-shipping-updating .woocommerce-checkout-review-order-table tr.order-total > td::after {
+        animation: none;
+    }
+}
+
+/* Keep WooCommerce Select2 fields vertically centred and their selected option legible. */
+body.woocommerce-checkout .select2-container .select2-selection--single {
+    height: var(--posu-checkout-field-height, 45px) !important;
+}
+
+body.woocommerce-checkout .select2-container .select2-selection--single .select2-selection__rendered {
+    display: flex !important;
+    align-items: center;
+    height: var(--posu-checkout-field-height, 45px) !important;
+    padding-block: 0 !important;
+    padding-inline: 16px 40px !important;
+    line-height: 1.25 !important;
+}
+
+body.woocommerce-checkout .select2-container .select2-selection--single .select2-selection__arrow {
+    height: var(--posu-checkout-field-height, 45px) !important;
+}
+
+body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper .select2-container,
+body.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper .select2-container {
+    display: block;
+    height: var(--posu-checkout-field-height, 45px) !important;
+}
+
+body.woocommerce-checkout .select2-container--default .select2-results__option[aria-selected="true"]:not(.select2-results__option--highlighted) {
+    background: #fff !important;
+    color: inherit !important;
+    font-weight: 600;
+}
+
+body.woocommerce-checkout .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: #0073aa !important;
+    color: #fff !important;
+}
+
+@media (min-width: 768px) {
+    body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
+    body.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        column-gap: 14px;
+    }
+
+    body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper > .form-row,
+    body.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper > .form-row {
+        grid-column: 1 / -1;
+        float: none !important;
+        width: auto !important;
+        min-width: 0;
+    }
+
+    body.woocommerce-checkout :is(
+        #billing_first_name_field,
+        #billing_last_name_field,
+        #shipping_first_name_field,
+        #shipping_last_name_field,
+        #billing_phone_field,
+        #billing_email_field
+    ) {
+        grid-column: span 3;
+    }
+
+    body.woocommerce-checkout :is(
+        #billing_city_field,
+        #billing_state_field,
+        #billing_postcode_field,
+        #shipping_city_field,
+        #shipping_state_field,
+        #shipping_postcode_field
+    ) {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 767px) {
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table th.product-name,
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table td.product-name {
+        width: 77%;
+    }
+
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table th.product-total,
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table td.product-total {
+        width: 23%;
+    }
+
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-media {
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
+    }
+
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table .posu-checkout-product-thumbnail {
+        width: 58px !important;
+        height: 58px !important;
+    }
+
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 10px;
+        width: 129.87013% !important;
+    }
+
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping > th,
+    body.woocommerce-checkout .woocommerce-checkout-review-order-table tr.woocommerce-shipping-totals.shipping > td {
+        grid-column: 1;
+        width: 100% !important;
+    }
+}

@@ -1,0 +1,197 @@
+.posu-back-to-top {
+    --posu-btt-radius: 50%;
+}
+
+/*
+ * El ID y el reinicio completo aíslan el componente de los estilos globales
+ * del tema, constructores y otros plugins, incluidos sus estados interactivos.
+ */
+#posu-back-to-top,
+#posu-back-to-top:hover,
+#posu-back-to-top:focus,
+#posu-back-to-top:active {
+    all: unset !important;
+    position: fixed !important;
+    right: auto !important;
+    bottom: var(--posu-btt-vertical-margin) !important;
+    left: auto !important;
+    z-index: 9998 !important;
+    display: grid !important;
+    width: var(--posu-btt-size) !important;
+    height: var(--posu-btt-size) !important;
+    min-width: var(--posu-btt-size) !important;
+    min-height: var(--posu-btt-size) !important;
+    max-width: var(--posu-btt-size) !important;
+    max-height: var(--posu-btt-size) !important;
+    box-sizing: border-box !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: var(--posu-btt-radius) !important;
+    background: var(--posu-btt-background) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .16) !important;
+    color: var(--posu-btt-icon) !important;
+    place-items: center !important;
+    overflow: visible !important;
+    cursor: pointer !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(12px) scale(.94) !important;
+    visibility: hidden !important;
+    isolation: isolate !important;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    flex: 0 0 var(--posu-btt-size) !important;
+}
+
+#posu-back-to-top::before,
+#posu-back-to-top:hover::before,
+#posu-back-to-top:focus::before,
+#posu-back-to-top:active::before {
+    all: initial !important;
+    position: absolute !important;
+    inset: var(--posu-btt-progress-size) !important;
+    z-index: 0 !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    border: var(--posu-btt-border-size) solid var(--posu-btt-border) !important;
+    border-radius: var(--posu-btt-radius) !important;
+    background: var(--posu-btt-background) !important;
+    box-shadow: none !important;
+    content: '' !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    transform: none !important;
+}
+
+#posu-back-to-top:focus-visible {
+    outline: 3px solid rgba(34, 113, 177, .38) !important;
+    outline-offset: 3px !important;
+}
+
+#posu-back-to-top.is-visible {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateY(0) scale(1) !important;
+    visibility: visible !important;
+}
+
+#posu-back-to-top.posu-back-to-top--bottom-right {
+    right: var(--posu-btt-horizontal-margin) !important;
+    left: auto !important;
+}
+
+#posu-back-to-top.posu-back-to-top--bottom-left {
+    right: auto !important;
+    left: var(--posu-btt-horizontal-margin) !important;
+}
+
+#posu-back-to-top.posu-back-to-top--rounded::before {
+    border-radius: max(0px, calc(12px - var(--posu-btt-progress-size))) !important;
+}
+
+#posu-back-to-top.posu-back-to-top--square::before {
+    border-radius: 0 !important;
+}
+
+.posu-back-to-top--rounded {
+    --posu-btt-radius: 12px;
+}
+
+.posu-back-to-top--square {
+    --posu-btt-radius: 0px;
+}
+
+#posu-back-to-top .posu-back-to-top__icon {
+    all: unset !important;
+    position: relative !important;
+    z-index: 3 !important;
+    display: block !important;
+    width: var(--posu-btt-icon-size) !important;
+    height: var(--posu-btt-icon-size) !important;
+    overflow: visible !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    pointer-events: none !important;
+}
+
+#posu-back-to-top .posu-back-to-top__icon * {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    vector-effect: non-scaling-stroke !important;
+}
+
+#posu-back-to-top .posu-back-to-top__progress {
+    all: unset !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+}
+
+#posu-back-to-top .posu-back-to-top__progress-track,
+#posu-back-to-top .posu-back-to-top__progress-value {
+    fill: none !important;
+    stroke-width: var(--posu-btt-progress-size) !important;
+    vector-effect: non-scaling-stroke !important;
+}
+
+#posu-back-to-top .posu-back-to-top__progress-track {
+    stroke: var(--posu-btt-border) !important;
+}
+
+#posu-back-to-top .posu-back-to-top__progress-value {
+    stroke: var(--posu-btt-progress-color) !important;
+    stroke-dasharray: var(--posu-btt-progress-value) 100 !important;
+    stroke-linecap: butt !important;
+    stroke-linejoin: miter !important;
+    transform: none !important;
+}
+
+#posu-back-to-top .posu-back-to-top__progress--circle .posu-back-to-top__progress-value {
+    transform: rotate(-90deg) !important;
+    transform-origin: 50% 50% !important;
+}
+
+#posu-back-to-top .posu-back-to-top__progress--rounded .posu-back-to-top__progress-track,
+#posu-back-to-top .posu-back-to-top__progress--rounded .posu-back-to-top__progress-value {
+    stroke-linejoin: round !important;
+}
+
+@media (max-width: 767px) {
+    #posu-back-to-top.posu-back-to-top--hide-mobile {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+    #posu-back-to-top.posu-back-to-top--hide-tablet {
+        display: none !important;
+    }
+}
+
+@media (min-width: 992px) {
+    #posu-back-to-top.posu-back-to-top--hide-desktop {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #posu-back-to-top,
+    #posu-back-to-top::before {
+        transition-duration: .01ms !important;
+    }
+}

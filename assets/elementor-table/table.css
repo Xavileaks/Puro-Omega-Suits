@@ -1,0 +1,115 @@
+.posu-table-layout {
+    display: flex;
+    align-items: flex-start;
+    justify-content: var(--posu-table-justify, center);
+    min-width: 0;
+}
+
+.posu-table-frame {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid #d5dbe4;
+    border-radius: 12px;
+}
+
+.posu-table-overflow {
+    overflow-x: var(--posu-table-overflow-x, var(--posu-table-fallback-overflow, clip));
+    overflow-y: clip;
+}
+
+.posu-table-overflow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.posu-table-frame .posu-table {
+    width: 100%;
+    min-width: var(--posu-table-min-width, var(--posu-table-fallback-min, 0px));
+    max-width: none;
+    margin: 0;
+    table-layout: fixed;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: transparent;
+}
+
+.posu-table--scroll {
+    --posu-table-fallback-min: var(--posu-table-scroll-width, var(--posu-table-scroll-default, 520px));
+    --posu-table-fallback-overflow: auto;
+}
+
+.posu-table-frame .posu-table caption {
+    padding: 12px 16px;
+    caption-side: top;
+    text-align: start;
+    font-weight: 600;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.posu-table-frame .posu-table tr {
+    background: transparent;
+}
+
+.posu-table-frame .posu-table th,
+.posu-table-frame .posu-table td {
+    box-sizing: border-box;
+    padding: 14px 18px;
+    vertical-align: middle;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    border: 0;
+}
+
+.posu-table-frame .posu-table th {
+    background: var(--posu-table-heading-bg, #fff);
+    color: #162339;
+    font-weight: 700;
+    text-align: var(--posu-table-heading-align, var(--posu-column-head-align, start));
+}
+
+.posu-table-frame .posu-table tbody td {
+    background: var(--posu-table-row-bg, transparent);
+    color: inherit;
+    text-align: var(--posu-table-body-align, var(--posu-column-body-align, start));
+}
+
+.posu-table-cell-image {
+    display: block;
+    line-height: 0;
+}
+
+.posu-table-cell-text + .posu-table-cell-image {
+    margin-block-start: 8px;
+}
+
+.posu-table-frame .posu-table .posu-table-cell-image img {
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.posu-table-frame .posu-table--striped tbody tr:nth-child(even) td {
+    background: var(--posu-table-even-bg, rgba(125, 135, 155, .12));
+}
+
+.posu-table-frame :is(.posu-table--grid-columns, .posu-table--grid-both) :is(th, td) + :is(th, td) {
+    border-inline-start: var(--posu-table-line-width, 1px) var(--posu-table-line-style, solid) var(--posu-table-line-color, #d5dbe4);
+}
+
+.posu-table-frame :is(.posu-table--grid-rows, .posu-table--grid-both) tbody td {
+    border-block-start: var(--posu-table-line-width, 1px) var(--posu-table-line-style, solid) var(--posu-table-line-color, #d5dbe4);
+}
+
+@media (max-width: 480px) {
+    .posu-table-frame .posu-table th,
+    .posu-table-frame .posu-table td {
+        padding: 10px 8px;
+    }
+}

@@ -1,0 +1,57 @@
+name: Publicar Puro Omega Suits
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - puro-omega-suits.php
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: puro-omega-suits-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Comprobar la versión
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(awk '/^Version:/ {print $2; exit}' puro-omega-suits.php | tr -d '\r')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          latest="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          if [[ -n "$latest" ]] && ! php -r 'exit(version_compare($argv[1], $argv[2], ">") ? 0 : 1);' "$version" "${latest#v}"; then
+            echo "La versión $version no supera $latest. Se conserva la publicación actual."
+            exit 0
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Validar y empaquetar el plugin
+        if: steps.version.outputs.tag
+        run: |
+          set -euo pipefail
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          git ls-files -z '*.js' | xargs -0 -n1 node --check
+          git archive --format=zip --prefix=puro-omega-suits/ --output=puro-omega-suits.zip HEAD -- assets includes puro-omega-suits.php README.md
+          unzip -tq puro-omega-suits.zip
+          sha256sum puro-omega-suits.zip > puro-omega-suits.zip.sha256
+
+      - name: Publicar el ZIP en GitHub Releases
+        if: steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" puro-omega-suits.zip puro-omega-suits.zip.sha256 \
+            --target "$GITHUB_SHA" --title "Puro Omega Suits $TAG" --generate-notes

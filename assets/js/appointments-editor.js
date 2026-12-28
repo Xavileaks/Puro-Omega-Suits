@@ -1,0 +1,17 @@
+(function () {
+    'use strict';
+    const cfg = window.posuAppointmentPreview;
+    if (!cfg || !window.elementor?.hooks) return;
+    window.elementor.hooks.addFilter('elementor_pro/forms/content_template/field/posu_appointment', function (_, item, index, settings) {
+        const wrap = document.createElement('div'); wrap.className = 'posu-appointment'; wrap.dataset.posuAppointment = '';
+        const date = document.createElement('div'); date.className = 'posu-appointment-date';
+        const input = document.createElement('input'); input.type = 'text'; input.readOnly = true;
+        input.id = 'form_field_' + index; input.placeholder = cfg.date;
+        input.className = 'elementor-field elementor-field-textual posu-appointment-date-input elementor-size-' + (settings.input_size || 'sm');
+        const open = document.createElement('button'); open.type = 'button'; open.className = 'posu-appointment-open'; open.setAttribute('aria-label', cfg.date);
+        open.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h2M14 15h2"/></svg>';
+        date.append(input, open);
+        const value = document.createElement('input'); value.type = 'hidden'; value.className = 'posu-appointment-value';
+        wrap.append(date, value); return wrap.outerHTML;
+    });
+}());

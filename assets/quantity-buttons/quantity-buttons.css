@@ -1,0 +1,104 @@
+/* Scoped to suite controls and WooCommerce's native block quantity selector. */
+body .quantity.posu-quantity {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: var(--posu-qty-gap, 0px) !important;
+    flex: 0 0 auto !important;
+    width: calc(var(--posu-qty-input-width, 60px) + 2 * var(--posu-qty-button-width, 44px) + 2 * var(--posu-qty-gap, 0px)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    float: none;
+}
+body .quantity.posu-quantity .posu-quantity-button,
+body .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button {
+    box-sizing: border-box !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 var(--posu-qty-button-width, 44px) !important;
+    width: var(--posu-qty-button-width, 44px) !important;
+    min-width: var(--posu-qty-button-width, 44px) !important;
+    max-width: var(--posu-qty-button-width, 44px) !important;
+    height: var(--posu-qty-button-height, var(--posu-qty-input-height, 44px)) !important;
+    min-height: 44px;
+    padding: 0 !important;
+    margin: 0 !important;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--posu-qty-button-color, #1d2327) !important;
+    background: var(--posu-qty-button-background, #fff) !important;
+    border: var(--posu-qty-border-width, 1px) solid var(--posu-qty-button-border, #dcdcde) !important;
+    border-radius: var(--posu-qty-button-radius, var(--posu-qty-border-radius, 4px)) !important;
+    box-shadow: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color .15s, color .15s, border-color .15s;
+}
+body .quantity.posu-quantity .posu-quantity-button:hover:not(:disabled),
+body .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button:hover:not(:disabled) {
+    background: var(--posu-qty-hover-background, #f0f0f1) !important;
+    border-color: var(--posu-qty-hover-border, #8c8f94) !important;
+    color: var(--posu-qty-hover-color, #1d2327) !important;
+}
+body .quantity.posu-quantity input.qty,
+body .wc-block-components-quantity-selector input.wc-block-components-quantity-selector__input {
+    box-sizing: border-box !important;
+    flex: 0 0 var(--posu-qty-input-width, 60px) !important;
+    width: var(--posu-qty-input-width, 60px) !important;
+    min-width: var(--posu-qty-input-width, 60px) !important;
+    max-width: var(--posu-qty-input-width, 60px) !important;
+    height: var(--posu-qty-input-height, 44px) !important;
+    /* Theme min/max heights must not clamp the configured quantity height. */
+    min-height: var(--posu-qty-input-height, 44px) !important;
+    max-height: var(--posu-qty-input-height, 44px) !important;
+    padding: 4px !important;
+    margin: 0 !important;
+    font: inherit;
+    text-align: center !important;
+    text-indent: 0 !important;
+    color: var(--posu-qty-input-color, #1d2327) !important;
+    background: var(--posu-qty-input-background, #fff) !important;
+    border: 1px solid var(--posu-qty-input-border, #dcdcde) !important;
+    border-radius: var(--posu-qty-input-border-radius, 4px) !important;
+    box-shadow: none;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+body .quantity.posu-quantity input.qty::-webkit-inner-spin-button,
+body .quantity.posu-quantity input.qty::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+body .quantity.posu-quantity .posu-quantity-button:disabled,
+body .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button:disabled { opacity: .45; cursor: not-allowed; }
+/* Number inputs match :focus-visible even on click in some browsers.
+   Suppress theme/browser black rings; show a keyboard-only accessible indicator. */
+body .quantity.posu-quantity .posu-quantity-button:focus,
+body .quantity.posu-quantity input.qty:focus,
+body .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button:focus,
+body .wc-block-components-quantity-selector .wc-block-components-quantity-selector__input:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+body.posu-quantity-keyboard .quantity.posu-quantity .posu-quantity-button:focus,
+body.posu-quantity-keyboard .quantity.posu-quantity input.qty:focus,
+body.posu-quantity-keyboard .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button:focus,
+body.posu-quantity-keyboard .wc-block-components-quantity-selector .wc-block-components-quantity-selector__input:focus {
+    outline: 2px solid var(--posu-qty-focus-color, Highlight) !important;
+    outline-offset: 2px !important;
+}
+body .wc-block-components-quantity-selector {
+    display: inline-flex;
+    box-sizing: border-box;
+    flex: 0 0 auto !important;
+    width: calc(var(--posu-qty-input-width, 60px) + 2 * var(--posu-qty-button-width, 44px) + 2 * var(--posu-qty-gap, 0px)) !important;
+    max-width: none !important;
+    gap: var(--posu-qty-gap, 0px) !important;
+    align-items: center !important;
+    height: auto;
+    border: none;
+}
+body .wc-block-components-quantity-selector::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    body .quantity.posu-quantity .posu-quantity-button,
+    body .wc-block-components-quantity-selector .wc-block-components-quantity-selector__button { transition: none; }
+}
