@@ -27,6 +27,23 @@ function qa_save_check($condition, $message) {
 try {
     wp_set_current_user($admin);
     $input = posu_get_settings();
+    qa_save_check(!posu_get_default_settings()['features']['checkout_field_layout'], 'checkout field layout defaults to off');
+    $input['features']['checkout_field_layout'] = 1;
+    qa_save_check(qa_save_request($input)['success'] && posu_feature_enabled('checkout_field_layout'), 'checkout field layout can be enabled');
+    if (function_exists('WC')) {
+        $selling = static function() { return array('ES'=>'España','PT'=>'Portugal'); };
+        add_filter('woocommerce_countries_allowed_countries', $selling);
+        try {
+            $input['woocommerce']['checkout_default_country'] = 'PT';
+            qa_save_check(qa_save_request($input)['success'] && posu_get_settings()['woocommerce']['checkout_default_country'] === 'PT', 'allowed checkout country persists');
+            $input['woocommerce']['checkout_default_country'] = 'FR';
+            qa_save_check(qa_save_request($input)['success'] && posu_get_settings()['woocommerce']['checkout_default_country'] === '', 'countries outside selling locations are rejected');
+        } finally {
+            remove_filter('woocommerce_countries_allowed_countries', $selling);
+        }
+    }
+    unset($input['features']['checkout_field_layout']);
+    qa_save_check(qa_save_request($input)['success'] && !posu_feature_enabled('checkout_field_layout'), 'unchecking checkout field layout disables it');
     $input['login']['logo_width'] = 9999;
     $input['features']['woocommerce_cart_css'] = 0;
     $input['woocommerce']['extra_fee_rules'] = array();

@@ -737,6 +737,22 @@
     min-height: 40px;
 }
 
+#posu-checkout-country + .select2-container {
+    max-width: 320px;
+}
+
+#posu-checkout-country + .select2-container .select2-selection--single {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    border-color: #8c8f94;
+}
+
+#posu-checkout-country + .select2-container .select2-selection__arrow {
+    height: 100%;
+    top: 0;
+}
+
 .posu-btt-icon-picker {
     margin: 0;
     padding: 0;

@@ -10,6 +10,12 @@ Cuando los cambios estén listos, aumenta el campo `Version` en `puro-omega-suit
 
 WordPress consulta la última versión estable cada cinco minutos mediante WP-Cron y al entrar en la administración, con cinco minutos de caché. Si la web no tiene tráfico, la comprobación puede retrasarse. En **Plugins → Plugins instalados** puedes actualizar con un clic o activar las actualizaciones automáticas. WordPress determina cuándo instala esas actualizaciones.
 
+## Provisional (1.2.105)
+
+En **Ajustes → Puro Omega Suits → Provisional**, activa **Arreglo label checkout** y guarda los cambios. Organiza los campos visibles del checkout clásico de WooCommerce en dos columnas. Cuando el número es impar, Dirección ocupa la fila completa. Si falta Dirección, se amplía el último campo. Hasta 767 px, cada campo ocupa el 100%. La dirección alternativa se distribuye por separado. El interruptor está apagado por defecto.
+
+En las opciones de la caja, **País por defecto** permite buscar entre los países de venta de WooCommerce. El país se propone al iniciar la compra, respetando la dirección del cliente y los destinos de envío permitidos. Si dejas **Usar el valor de WooCommerce**, solo se aplica la distribución.
+
 ## WooCommerce Smart Filter (1.2.92)
 
 1. Activa **WooCommerce → Smart Filter** en la suite. En **Smart Filter** del menú de WordPress, crea y publica un grupo con la barra inferior de guardado AJAX. El botón se activa cuando hay cambios.

@@ -209,6 +209,14 @@ function posu_get_feature_definitions() {
             'title'       => posu_t( 'WooCommerce: eliminar imágenes con el producto', 'WooCommerce: delete images with product' ),
             'description' => posu_t( 'Elimina permanentemente sus imágenes al borrar un producto y conserva las usadas por otro producto.', 'Permanently deletes its images with the product while preserving images used by another product.' ),
         ),
+        'checkout_field_layout' => array(
+            'title'       => posu_t( 'Arreglo label checkout', 'Checkout field layout' ),
+            'settings'    => true,
+            'description' => posu_t(
+                'Ajusta los campos al cambiar de país y amplía Dirección si hay un número impar. En móvil, cada campo ocupa una fila.',
+                'Reflow fields when the country changes. With an odd count, Street address spans both columns. On mobile, each field fills one row.'
+            ),
+        ),
         'admin_notices' => array(
             'title'       => posu_t( 'Organizar anuncios del escritorio', 'Organize dashboard notices' ),
             'description' => posu_t( 'Oculta avisos fuera del escritorio y los agrupa allí en un acordeón.', 'Hides notices outside the dashboard and groups them there in an accordion.' ),
@@ -280,6 +288,11 @@ function posu_get_feature_groups() {
                 'woocommerce_hide_success_messages',
                 'woocommerce_delete_product_images',
             ),
+        ),
+        'provisional' => array(
+            'title'       => posu_t( 'Provisional', 'Provisional' ),
+            'description' => posu_t( 'Funciones en prueba antes de incorporarlas a su sección definitiva.', 'Features being tested before they move to their permanent section.' ),
+            'features'    => array( 'checkout_field_layout' ),
         ),
     );
 }
@@ -373,6 +386,7 @@ function posu_get_default_settings() {
             'cleanup_filename' => 1,
         ),
         'woocommerce' => array(
+            'checkout_default_country'  => '',
             'cart_update_delay'         => 1,
             'product_hover_fade_seconds' => 0.4,
             'extra_fees_enabled'         => 0,
@@ -707,6 +721,12 @@ function posu_sanitize_settings( $input ) {
         min( 10000, isset( $webp['max_width'] ) ? absint( $webp['max_width'] ) : $defaults['webp']['max_width'] )
     );
 
+    $country = $woocommerce['checkout_default_country'] ?? '';
+    $country = is_string( $country ) ? strtoupper( trim( $country ) ) : '';
+    if ( '' !== $country && isset( posu_checkout_selling_countries()[ $country ] ) ) {
+        $sanitized['woocommerce']['checkout_default_country'] = $country;
+    }
+
     $cart_update_delay = isset( $woocommerce['cart_update_delay'] ) && is_scalar( $woocommerce['cart_update_delay'] )
         ? (float) str_replace( ',', '.', (string) $woocommerce['cart_update_delay'] )
         : $defaults['woocommerce']['cart_update_delay'];
@@ -856,6 +876,10 @@ function posu_settings_assets( $hook_suffix ) {
 
     posu_admin_save_bar_assets();
     wp_enqueue_media();
+    if ( function_exists( 'WC' ) && wp_script_is( 'selectWoo', 'registered' ) ) {
+        wp_enqueue_script( 'selectWoo' );
+        wp_enqueue_style( 'posu-selectwoo', WC()->plugin_url() . '/assets/css/select2.css', array(), WC()->version );
+    }
     wp_enqueue_script(
         'posu-country-data',
         plugin_dir_url( POSU_FUNCTIONS_FILE ) . 'assets/vendor/intl-tel-input/js/data.min.js',
@@ -987,7 +1011,21 @@ function posu_render_settings_page() {
                                 data-posu-options
                                 hidden
                             >
-                                <?php if ( 'assets_styles' === $key ) : ?>
+                                <?php if ( 'checkout_field_layout' === $key ) : ?>
+                                    <?php $countries = posu_checkout_selling_countries(); ?>
+                                    <div class="posu-field-row posu-field-full">
+                                        <label for="posu-checkout-country"><?php echo esc_html( posu_t( 'País por defecto', 'Default country' ) ); ?></label>
+                                        <select id="posu-checkout-country" name="posu_settings[woocommerce][checkout_default_country]" <?php disabled( empty( $countries ) ); ?>>
+                                            <option value=""><?php echo esc_html( posu_t( 'Usar el valor de WooCommerce', 'Use WooCommerce default' ) ); ?></option>
+                                            <?php foreach ( $countries as $code => $name ) : ?>
+                                                <option value="<?php echo esc_attr( $code ); ?>" <?php selected( $settings['woocommerce']['checkout_default_country'], $code ); ?>><?php echo esc_html( $name ); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <p><?php echo esc_html( $countries
+                                            ? posu_t( 'Busca un país de venta. Se respetan las direcciones guardadas y la selección del cliente.', 'Search countries you sell to. Saved addresses and customer choices take priority.' )
+                                            : posu_t( 'No hay países de venta disponibles en WooCommerce.', 'No selling countries are available in WooCommerce.' ) ); ?></p>
+                                    </div>
+                                <?php elseif ( 'assets_styles' === $key ) : ?>
                                     <div class="posu-field-row posu-field-full">
                                         <label for="posu-styles-primary-color"><?php echo esc_html( posu_t( 'Color global', 'Global color' ) ); ?> <code>--color-web</code></label>
                                         <div class="posu-color-control">

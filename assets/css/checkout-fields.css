@@ -1,0 +1,67 @@
+/* The combined BEPS form keeps its headings, points notice and toggle on separate rows. */
+form.checkout #customer_details [data-posu-layout="join"] {
+    display: contents !important;
+}
+
+form.checkout #customer_details[data-posu-layout="grid"],
+form.checkout #customer_details [data-posu-layout="grid"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row dense !important;
+    gap: 16px 24px !important;
+    align-items: start;
+}
+
+form.checkout #customer_details[data-posu-layout]::before,
+form.checkout #customer_details[data-posu-layout]::after,
+form.checkout #customer_details :is([data-posu-layout="join"], [data-posu-layout="grid"])::before,
+form.checkout #customer_details :is([data-posu-layout="join"], [data-posu-layout="grid"])::after {
+    content: none !important;
+}
+
+form.checkout #customer_details[data-posu-layout] > wc-order-attribution-inputs,
+form.checkout #customer_details [data-posu-layout="join"] > wc-order-attribution-inputs {
+    display: contents;
+}
+
+form.checkout #customer_details[data-posu-layout] > :not(.form-row),
+form.checkout #customer_details :is([data-posu-layout="join"], [data-posu-layout="grid"]) > :not(.form-row),
+form.checkout #customer_details .form-row[data-posu-layout="wide"] {
+    grid-column: 1 / -1 !important;
+}
+
+form.checkout #customer_details .form-row[data-posu-layout="skip"] {
+    display: none !important;
+}
+
+form.checkout #customer_details .form-row[data-posu-layout] {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    order: 0 !important;
+    grid-row: auto !important;
+}
+
+form.checkout #customer_details .form-row[data-posu-layout="field"] {
+    grid-column: auto !important;
+}
+
+/* The theme also caps individual inputs and Select2 at 268px. */
+form.checkout #customer_details .form-row[data-posu-layout] :is(
+    .woocommerce-input-wrapper, input.input-text, input[type="text"], input[type="tel"], input[type="email"],
+    select:not(.select2-hidden-accessible), .select2-container, textarea
+) {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+@media (max-width: 767px) {
+    form.checkout #customer_details[data-posu-layout="grid"],
+    form.checkout #customer_details [data-posu-layout="grid"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}

@@ -3,7 +3,7 @@
 Plugin Name: Puro Omega Suits
 Plugin URI: https://puroomega.com/
 Description: Modular WordPress features and global assets.
-Version: 1.2.104
+Version: 1.2.105
 Author: Puro Omega
 Author URI: https://puroomega.com/
 Update URI: https://github.com/Xavileaks/Puro-Omega-Suits
@@ -20,6 +20,7 @@ define( 'POSU_FUNCTIONS_FILE', __FILE__ );
 require_once plugin_dir_path( __FILE__ ) . 'includes/elementor-form-security.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/global-styles.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin-settings.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/checkout-fields.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/github-updater.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/elementor-form-messages.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/back-to-top.php';
@@ -941,6 +942,20 @@ function posu_checkout_product_thumbnail_styles() {
     <?php
 }
 
+
+// Provisional: distribución de los campos, independiente del resumen del pedido.
+add_action( 'wp_enqueue_scripts', 'posu_enqueue_checkout_field_layout', 40 );
+function posu_enqueue_checkout_field_layout() {
+    if ( is_admin() || ! function_exists( 'is_checkout' ) || ! is_checkout()
+        || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() )
+        || ! posu_feature_enabled( 'checkout_field_layout' ) ) {
+        return;
+    }
+
+    $base = plugin_dir_url( __FILE__ ) . 'assets/';
+    wp_enqueue_style( 'posu-checkout-fields', $base . 'css/checkout-fields.css', array(), POSU_FUNCTIONS_VERSION );
+    wp_enqueue_script( 'posu-checkout-fields', $base . 'js/checkout-fields.js', array( 'jquery' ), POSU_FUNCTIONS_VERSION, true );
+}
 
 // WOOCOMMERCE: CSS RESPONSIVE PARA EL RESUMEN DEL CHECKOUT
 

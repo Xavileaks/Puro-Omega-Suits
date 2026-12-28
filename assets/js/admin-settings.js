@@ -393,6 +393,9 @@
             card.on('change', '[data-posu-comment-scope]', updateComments);
             updateComments();
         });
+        if ($.fn.selectWoo) {
+            $('#posu-checkout-country').selectWoo({ width: '100%', minimumResultsForSearch: 0 });
+        }
         buildPhoneCountrySettings();
         buildExtraFeeSettings();
         buildWebpSettings();
