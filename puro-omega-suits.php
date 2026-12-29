@@ -3,7 +3,7 @@
 Plugin Name: Puro Omega Suits
 Plugin URI: https://puroomega.com/
 Description: Modular WordPress features and global assets.
-Version: 1.2.105
+Version: 1.2.106
 Author: Puro Omega
 Author URI: https://puroomega.com/
 Update URI: https://github.com/Xavileaks/Puro-Omega-Suits
