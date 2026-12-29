@@ -118,7 +118,9 @@
         });
     }
 
-    $(document.body).on('update_checkout updated_checkout', restoreCountry)
+    // SelectWoo fires change (and a nested update_checkout) before select2:select.
+    // Let WooCommerce finish updating provinces before reconciling the country.
+    $(document.body).on('update_checkout updated_checkout', () => queueMicrotask(restoreCountry))
         .on('country_to_state_changed updated_checkout init_checkout', schedule);
     window.addEventListener('resize', schedule);
     window.addEventListener('pageshow', schedule);
