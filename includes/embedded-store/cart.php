@@ -20,7 +20,8 @@ $checkout = function () use ( $settings, $labels ) {
             <div class="pc-count"><?php echo esc_html( $cart->get_cart_contents_count() . ' ' . $labels['count'] ); ?></div>
         <?php endif; ?>
         <?php if ( 'bottom' !== $settings['placement'] ) { $checkout(); } ?>
-        <form class="pc-list" method="post" action="<?php echo esc_url( wc_get_cart_url() ); ?>">
+        <form class="pc-list" method="post" action="<?php echo esc_url( wc_get_cart_url() ); ?>"
+              style="--pc-tablet-columns: <?php echo 1 === (int) ( $settings['product_columns_tablet'] ?? 2 ) ? 1 : 2; ?>;">
             <?php foreach ( $cart->get_cart() as $key => $line ) :
                 $product = apply_filters( 'woocommerce_cart_item_product', $line['data'], $line, $key );
                 if ( ! $product || ! $product->exists() || ! apply_filters( 'woocommerce_cart_item_visible', true, $line, $key ) ) { continue; }
