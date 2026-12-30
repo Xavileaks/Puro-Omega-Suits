@@ -283,7 +283,6 @@
     padding: 8px;
     line-height: 22px;
 }
-[data-store-row] textarea[data-store-field] { resize: vertical; field-sizing: content; max-height: 150px; }
 [data-store-snippet] { grid-column: 1 / -1; }
 .posu-store-actions { display: flex; gap: 6px; margin-top: 25px; }
 .posu-settings-wrap .posu-store-actions .button {

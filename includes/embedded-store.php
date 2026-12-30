@@ -9,10 +9,11 @@ function posu_store_parse_rules( $rows, &$error ) {
         $error = posu_t( 'Configuración de tiendas no válida.', 'Invalid store settings.' );
         return $result;
     }
+    $seen = array();
     foreach ( array_values( $rows ) as $index => $row ) {
         $template = is_string( $row['template'] ?? null ) ? trim( $row['template'] ) : '';
-        $urls = is_string( $row['origins'] ?? null ) ? trim( $row['origins'] ) : '';
-        if ( '' === $template && '' === $urls ) { continue; }
+        $origin = is_string( $row['origins'] ?? null ) ? strtolower( trim( $row['origins'] ) ) : '';
+        if ( '' === $template && '' === $origin ) { continue; }
         $prefix = sprintf( posu_t( 'Tienda %d. ', 'Store %d. ' ), $index + 1 );
         if ( preg_match( '~^\[elementor-template\s+id\s*=\s*(["\']?)([1-9][0-9]*)\1\s*/?\]$~D', $template, $match ) ) {
             $template = $match[2];
@@ -23,30 +24,25 @@ function posu_store_parse_rules( $rows, &$error ) {
             $error = $prefix . posu_t( 'Indica el ID o shortcode de una plantilla de Elementor publicada y sin contraseña.', 'Enter the ID or shortcode of a published, unprotected Elementor template.' );
             break;
         }
-        if ( isset( $result['access'][ $id ] ) ) {
-            $error = $prefix . posu_t( 'Agrupa las URL de la misma plantilla en una única fila.', 'Group all sites for this template in one row.' );
+        if ( ! preg_match( '~^https://([a-z0-9.-]+)(?::([1-9][0-9]{0,4}))?/?$~D', $origin, $parts )
+            || ! filter_var( $parts[1], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME )
+            || (int) ( $parts[2] ?? 443 ) > 65535 ) {
+            $error = $prefix . posu_t( 'Indica una sola URL HTTPS por fila, sin rutas ni comodines.', 'Enter one HTTPS URL per row, without paths or wildcards.' );
             break;
         }
-        $origins = array();
-        foreach ( preg_split( '/[\r\n,]+/', $urls ) as $line ) {
-            $origin = strtolower( trim( $line ) );
-            if ( '' === $origin ) { continue; }
-            if ( ! preg_match( '~^https://([a-z0-9.-]+)(?::([1-9][0-9]{0,4}))?/?$~D', $origin, $parts )
-                || ! filter_var( $parts[1], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME )
-                || (int) ( $parts[2] ?? 443 ) > 65535 ) {
-                $error = $prefix . posu_t( 'Usa orígenes HTTPS exactos, sin rutas ni comodines.', 'Use exact HTTPS origins without paths or wildcards.' );
-                break 2;
-            }
-            $port = (int) ( $parts[2] ?? 443 );
-            $origins[] = 'https://' . $parts[1] . ( 443 === $port ? '' : ':' . $port );
-        }
-        $origins = array_values( array_unique( $origins ) );
-        if ( ! $origins || strlen( implode( ' ', $origins ) ) > 3000 ) {
-            $error = $prefix . posu_t( 'Indica al menos una URL. Máximo 3000 caracteres por lista.', 'Provide at least one URL. Maximum 3000 characters per list.' );
+        $port = (int) ( $parts[2] ?? 443 );
+        $origin = 'https://' . $parts[1] . ( 443 === $port ? '' : ':' . $port );
+        if ( isset( $seen[ $origin ] ) ) {
+            $error = $prefix . sprintf( posu_t( 'Esta URL ya figura en la fila %d.', 'This URL is already listed in row %d.' ), $seen[ $origin ] );
             break;
         }
-        $result['access'][ $id ] = $origins;
-        $result['rules'][] = array( 'template' => '[elementor-template id="' . $id . '"]', 'origins' => implode( "\n", $origins ) );
+        $seen[ $origin ] = $index + 1;
+        $result['access'][ $id ][] = $origin;
+        if ( strlen( implode( ' ', $result['access'][ $id ] ) ) > 3000 ) {
+            $error = $prefix . posu_t( 'Máximo 3000 caracteres de URL por plantilla.', 'Maximum 3000 URL characters per template.' );
+            break;
+        }
+        $result['rules'][] = array( 'template' => '[elementor-template id="' . $id . '"]', 'origins' => $origin );
     }
     return $result;
 }
@@ -60,30 +56,38 @@ function posu_store_rules_error( $input ) {
 function posu_store_settings( $input, $enabled ) {
     $saved = get_option( 'posu_settings', array() )['embedded_store'] ?? array();
     $managed = $enabled || ! empty( $saved['managed'] );
-    $rows = $input['rules'] ?? ( isset( $input['present'] ) ? array() : ( $saved['rules'] ?? array() ) );
+    $rows = $input['rules'] ?? ( isset( $input['present'] ) ? array() : null );
     $result = posu_store_parse_rules( $rows, $error );
     if ( $error ) {
-        $result = posu_store_parse_rules( $saved['rules'] ?? array(), $error );
-        if ( $error ) { $result = array( 'rules' => array(), 'access' => array() ); }
+        // Keep the last authorized mapping intact on unrelated saves or validation errors.
+        $result = array( 'rules' => $saved['rules'] ?? array(), 'access' => $saved['access'] ?? array() );
     }
     return array( 'managed' => (int) $managed, 'present' => 1 ) + $result;
 }
 
 function posu_store_admin( $settings ) {
-    $rules = $settings['rules'];
+    $rules = array();
+    // Older versions saved several origins per template. Split only stored values.
+    foreach ( $settings['rules'] as $rule ) {
+        foreach ( preg_split( '/[\r\n,]+/', $rule['origins'], -1, PREG_SPLIT_NO_EMPTY ) as $origin ) {
+            $rules[] = array( 'template' => $rule['template'], 'origins' => trim( $origin ) );
+        }
+    }
     // Read the existing MU integration before taking over its allowlist.
     $bridge = WPMU_PLUGIN_DIR . '/embedded-store/includes/security.php';
     if ( is_readable( $bridge ) ) { require_once $bridge; }
     if ( ! $settings['managed'] && ! $rules && defined( 'PuroOmega\EmbeddedStore\STORE_ACCESS' ) ) {
         foreach ( \PuroOmega\EmbeddedStore\STORE_ACCESS as $id => $origins ) {
-            $rules[] = array( 'template' => '[elementor-template id="' . (int) $id . '"]', 'origins' => implode( "\n", $origins ) );
+            foreach ( $origins as $origin ) {
+                $rules[] = array( 'template' => '[elementor-template id="' . (int) $id . '"]', 'origins' => $origin );
+            }
         }
     }
     if ( ! $rules ) { $rules[] = array( 'template' => '', 'origins' => '' ); }
     ?>
     <div class="posu-field-row posu-field-full" data-posu-stores data-base="<?php echo esc_url( home_url( '/embed/' ) ); ?>">
         <input type="hidden" name="posu_settings[embedded_store][present]" value="1">
-        <p><?php echo esc_html( posu_t( 'En Elementor, añade «Carrito de tienda embebida» desde la categoría de la suite. Pega el shortcode o el ID de cada plantilla publicada y sus sitios HTTPS, uno por línea. Se autoriza el dominio exacto, sin rutas ni comodines.', 'Add “Embedded store cart” from the suite category in Elementor. Enter each published template shortcode or ID and one HTTPS site per line. Only exact origins are allowed, without paths or wildcards.' ) ); ?></p>
+        <p><?php echo esc_html( posu_t( 'Añade «Carrito de tienda embebida» en Elementor. En cada fila escribe el shortcode o ID de la plantilla y una URL HTTPS sin rutas ni comodines. Puedes repetir la plantilla. Cada URL debe ser única.', 'Add “Embedded store cart” in Elementor. Enter a template shortcode or ID and one HTTPS URL per row, without paths or wildcards. Templates can repeat. Each URL must be unique.' ) ); ?></p>
         <p><?php echo esc_html( posu_t( 'Al activar y guardar, esta lista sustituye los permisos anteriores. Una lista vacía o desactivar el módulo después de activarlo bloquea las tiendas.', 'Enabling and saving replaces the previous permissions. An empty list or disabling the module after activation blocks the stores.' ) ); ?></p>
         <?php if ( ! defined( 'PuroOmega\EmbeddedStore\STORE_ACCESS' ) ) : ?>
             <p class="notice notice-warning inline"><?php echo esc_html( posu_t( 'Falta la integración Embedded Store del hosting. Las autorizaciones aún no se aplican.', 'The hosting integration for Embedded Store is missing. Permissions are not yet enforced.' ) ); ?></p>
@@ -94,24 +98,24 @@ function posu_store_admin( $settings ) {
                 <label><?php echo esc_html( posu_t( 'Plantilla de Elementor', 'Elementor template' ) ); ?>
                     <input type="text" class="large-text" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][template]" data-store-field="template" placeholder='[elementor-template id="123"]' value="<?php echo esc_attr( $rule['template'] ); ?>">
                 </label>
-                <label><?php echo esc_html( posu_t( 'URL autorizadas', 'Allowed URLs' ) ); ?>
-                    <textarea class="large-text" rows="1" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][origins]" data-store-field="origins" placeholder="https://example.com"><?php echo esc_textarea( $rule['origins'] ); ?></textarea>
+                <label><?php echo esc_html( posu_t( 'URL autorizada', 'Allowed URL' ) ); ?>
+                    <input type="url" class="large-text" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][origins]" data-store-field="origins" placeholder="https://example.com" value="<?php echo esc_attr( $rule['origins'] ); ?>">
                 </label>
                 <div class="posu-store-actions">
                     <button type="button" class="button" data-store-copy data-copied="<?php echo esc_attr( posu_t( 'Copiado', 'Copied' ) ); ?>" title="<?php echo esc_attr( posu_t( 'Copiar iframe adaptable', 'Copy responsive iframe' ) ); ?>">
                         <span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
                         <span class="screen-reader-text" aria-live="polite"><?php echo esc_html( posu_t( 'Copiar iframe adaptable', 'Copy responsive iframe' ) ); ?></span>
                     </button>
-                    <button type="button" class="button" data-store-remove title="<?php echo esc_attr( posu_t( 'Quitar plantilla', 'Remove template' ) ); ?>">
+                    <button type="button" class="button" data-store-remove title="<?php echo esc_attr( posu_t( 'Quitar autorización', 'Remove authorization' ) ); ?>">
                         <span class="dashicons dashicons-trash" aria-hidden="true"></span>
-                        <span class="screen-reader-text"><?php echo esc_html( posu_t( 'Quitar plantilla', 'Remove template' ) ); ?></span>
+                        <span class="screen-reader-text"><?php echo esc_html( posu_t( 'Quitar autorización', 'Remove authorization' ) ); ?></span>
                     </button>
                 </div>
                 <textarea class="large-text code" aria-label="iframe" rows="4" readonly hidden data-store-snippet></textarea>
             </fieldset>
         <?php endforeach; ?>
         </div>
-        <button type="button" class="button" data-store-add><?php echo esc_html( posu_t( 'Añadir plantilla', 'Add template' ) ); ?></button>
+        <button type="button" class="button" data-store-add><?php echo esc_html( posu_t( 'Añadir autorización', 'Add authorization' ) ); ?></button>
     </div>
     <?php
 }
