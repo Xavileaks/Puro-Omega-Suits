@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function posu_suite_widgets_enabled() {
     if ( ! did_action( 'elementor/loaded' ) ) { return false; }
 
-    return posu_feature_enabled( 'elementor_table' ) || ( class_exists( 'WooCommerce' ) && ( posu_feature_enabled( 'woocommerce_product_savings' ) || posu_feature_enabled( 'woocommerce_product_price' ) || posu_feature_enabled( 'woocommerce_smart_filter' ) ) );
+    return posu_feature_enabled( 'elementor_table' ) || ( class_exists( 'WooCommerce' ) && ( posu_feature_enabled( 'woocommerce_product_savings' ) || posu_feature_enabled( 'woocommerce_product_price' ) || posu_feature_enabled( 'woocommerce_smart_filter' ) || posu_feature_enabled( 'woocommerce_embedded_store' ) ) );
 }
 
 add_action( 'elementor/elements/categories_registered', static function( $manager ) {

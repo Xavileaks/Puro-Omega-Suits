@@ -137,6 +137,11 @@ function posu_get_feature_definitions() {
             'description' => posu_t( 'Limita la frecuencia de envío por dirección IP en los formularios de Elementor del sitio.', 'Limits how often each IP address can submit Elementor forms on this site.' ),
             'settings'    => true,
         ),
+        'woocommerce_embedded_store' => array(
+            'title'       => posu_t( 'Tienda embebida', 'Embedded Store' ),
+            'description' => posu_t( 'Personaliza el carrito en Elementor y elige qué sitios pueden mostrar cada tienda.', 'Customize the Elementor cart and choose which sites can embed each store.' ),
+            'settings'    => true,
+        ),
         'woocommerce_smart_filter' => array(
             'title'       => 'Smart Filter',
             'description' => posu_t( 'Crea grupos de filtros de WooCommerce y conéctalos a tu Loop Grid de productos en Elementor.', 'Build WooCommerce filter groups and connect them to your Elementor product Loop Grid.' ),
@@ -272,6 +277,7 @@ function posu_get_feature_groups() {
             'features'    => array(
                 'woocommerce_product_savings',
                 'woocommerce_product_price',
+                'woocommerce_embedded_store',
                 'elementor_wishlist',
                 'woocommerce_smart_filter',
                 'woocommerce_quantity_buttons',
@@ -307,6 +313,7 @@ function posu_get_default_settings() {
 
     return array(
         'features' => $features,
+        'embedded_store' => array( 'managed' => 0, 'rules' => array(), 'access' => array() ),
         'comments' => array( 'global' => 0, 'posts' => 0, 'products' => 0, 'pages' => 0 ),
         'duplicate_page' => posu_duplicate_defaults(),
         'wishlist' => array( 'page_id' => 0 ),
@@ -557,6 +564,7 @@ function posu_sanitize_settings( $input ) {
         if ( ! empty( $definition['standalone'] ) ) { continue; }
         $sanitized['features'][ $key ] = empty( $features[ $key ] ) ? 0 : 1;
     }
+    $sanitized['embedded_store'] = posu_store_settings( $input['embedded_store'] ?? null, $sanitized['features']['woocommerce_embedded_store'] );
     $comments = isset( $input['comments'] ) && is_array( $input['comments'] ) ? $input['comments'] : array();
     foreach ( array( 'global', 'posts', 'products', 'pages' ) as $scope ) {
         $sanitized['comments'][ $scope ] = isset( $comments[ $scope ] ) && is_scalar( $comments[ $scope ] ) && ! empty( $comments[ $scope ] ) ? 1 : 0;
@@ -840,7 +848,12 @@ function posu_ajax_save_settings() {
     if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['posu_settings_complete'] ) || ! isset( $_POST['posu_settings'] ) || ! is_array( $_POST['posu_settings'] ) ) {
         wp_send_json_error( array( 'message' => posu_t( 'La petición está incompleta. No se modificaron los ajustes.', 'The request is incomplete. Settings were not changed.' ) ), 400 );
     }
-    $settings = posu_sanitize_settings( wp_unslash( $_POST['posu_settings'] ) );
+    $input = wp_unslash( $_POST['posu_settings'] );
+    $error = posu_store_rules_error( $input );
+    if ( $error ) {
+        wp_send_json_error( array( 'message' => $error ), 400 );
+    }
+    $settings = posu_sanitize_settings( $input );
     update_option( 'posu_settings', $settings );
     if ( get_option( 'posu_settings' ) !== $settings ) {
         wp_send_json_error( array( 'message' => posu_t( 'No se pudo confirmar el guardado. Reinténtalo.', 'Saving could not be confirmed. Please try again.' ) ), 500 );
@@ -875,6 +888,7 @@ function posu_settings_assets( $hook_suffix ) {
     }
 
     posu_admin_save_bar_assets();
+    wp_enqueue_script( 'posu-store-admin', plugin_dir_url( POSU_FUNCTIONS_FILE ) . 'assets/embedded-store/admin.js', array(), POSU_FUNCTIONS_VERSION, true );
     wp_enqueue_media();
     if ( function_exists( 'WC' ) && wp_script_is( 'selectWoo', 'registered' ) ) {
         wp_enqueue_script( 'selectWoo' );
@@ -1411,6 +1425,8 @@ function posu_render_settings_page() {
                                         </div>
                                         <div class="posu-country-code-grid" data-posu-country-grid></div>
                                     </div>
+                                <?php elseif ( 'woocommerce_embedded_store' === $key ) : ?>
+                                    <?php posu_store_admin( $settings['embedded_store'] ); ?>
                                 <?php elseif ( 'woocommerce_smart_filter' === $key ) : ?>
                                     <div class="posu-field-row posu-field-full">
                                         <p><?php echo esc_html( posu_t( 'Activa y guarda para abrir Smart Filter en el menú de WordPress. Crea un grupo, publícalo y selecciónalo en el widget Smart Filter y en la consulta de tu Loop Grid de productos.', 'Enable and save to open Smart Filter in the WordPress menu. Create and publish a group, then select it in the Smart Filter widget and in your product Loop Grid query.' ) ); ?></p>

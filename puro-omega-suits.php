@@ -3,7 +3,7 @@
 Plugin Name: Puro Omega Suits
 Plugin URI: https://puroomega.com/
 Description: Modular WordPress features and global assets.
-Version: 1.2.107
+Version: 1.2.108
 Author: Puro Omega
 Author URI: https://puroomega.com/
 Update URI: https://github.com/Xavileaks/Puro-Omega-Suits
@@ -30,6 +30,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/webp-compress.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/wishlist.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/quantity-buttons.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/elementor-widgets.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/embedded-store.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/elementor-table.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/product-savings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/product-price.php';
