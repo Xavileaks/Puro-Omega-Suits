@@ -264,8 +264,8 @@
 [data-posu-stores] { container: posu-stores / inline-size; min-width: 0; }
 [data-posu-stores] [data-store-row] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(90px, .7fr) auto;
+    align-items: end;
     gap: 8px;
     min-width: 0;
     margin: 12px 0;
@@ -295,9 +295,9 @@
     margin: 0;
 }
 .posu-settings-wrap .posu-store-actions [data-store-remove].button { color: #b32d2e; border-color: currentColor; }
-@container posu-stores (max-width: 390px) {
+@container posu-stores (max-width: 465px) {
     [data-posu-stores] [data-store-row] { grid-template-columns: minmax(0, 1fr) auto; }
-    [data-store-row] > label:first-child { grid-column: 1 / -1; }
+    [data-store-row] > label:nth-child(-n+2) { grid-column: 1 / -1; }
 }
 
 #posu-options-assets_styles {

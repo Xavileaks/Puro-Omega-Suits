@@ -6,7 +6,7 @@ $checkout = function () use ( $settings, $labels ) {
     ?><a class="pc-action pc-pay" href="<?php echo esc_url( wc_get_checkout_url() ); ?>"><?php $this->button( 'pay', $settings, $labels['pay'] ); ?></a><?php
 };
 ?>
-<div class="posu-cart pc-box" aria-live="polite">
+<div class="posu-cart pc-box" aria-live="polite"<?php if ( ! $cart->is_empty() && apply_filters( 'posu_store_await_parent', false ) ) { echo ' data-posu-await-parent'; } ?>>
     <?php if ( $cart->is_empty() ) : ?>
         <div class="pc-empty"><?php echo esc_html( $labels['empty'] ); ?></div>
         <?php if ( $show( 'back' ) ) : ?>
@@ -64,11 +64,16 @@ $checkout = function () use ( $settings, $labels ) {
                 <input type="hidden" name="woocommerce-cart-nonce" value="<?php echo esc_attr( wp_create_nonce( 'woocommerce-cart' ) ); ?>">
             </form>
         <?php endif; ?>
-        <?php foreach ( $cart->get_coupons() as $code => $coupon ) : ?>
+        <?php foreach ( $cart->get_coupons() as $code => $coupon ) :
+            $auto = (string) $code === apply_filters( 'posu_store_auto_coupon', '' );
+            $discount = $cart->get_coupon_discount_amount( $code, ! $cart->display_prices_including_tax() );
+            ?>
             <div class="pc-row pc-discount">
-                <span><?php echo esc_html( $code ); ?></span>
-                <span>−<?php echo wp_kses_post( wc_price( $cart->get_coupon_discount_amount( $code, ! $cart->display_prices_including_tax() ) ) ); ?></span>
+                <span><?php echo esc_html( $auto ? sprintf( posu_t( 'Cupón %s', 'Coupon %s' ), $code ) : $code ); ?></span>
+                <span><?php echo $coupon->get_free_shipping() && ! $discount ? esc_html( posu_t( 'Envío gratuito', 'Free shipping' ) ) : '−' . wp_kses_post( wc_price( $discount ) ); ?></span>
+                <?php if ( ! $auto ) : ?>
                 <a class="pc-clear" data-coupon="<?php echo esc_attr( $code ); ?>" href="<?php echo esc_url( add_query_arg( 'remove_coupon', $code, wc_get_cart_url() ) ); ?>" aria-label="<?php echo esc_attr( posu_t( 'Quitar cupón', 'Remove coupon' ) . ' ' . $code ); ?>">×</a>
+                <?php endif; ?>
             </div>
         <?php endforeach; ?>
         <?php if ( $show( 'shipping' ) && $cart->needs_shipping() ) : ?>

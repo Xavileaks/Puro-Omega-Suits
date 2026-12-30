@@ -2,6 +2,15 @@
 /** Optional Elementor cart and per-template iframe permissions. */
 defined( 'ABSPATH' ) || exit;
 
+if ( defined( 'PuroOmega\EmbeddedStore\PARENT_ORIGINS' ) && \PuroOmega\EmbeddedStore\PARENT_ORIGINS ) {
+    require_once __DIR__ . '/embedded-store/coupons.php';
+}
+
+function posu_store_coupon_id( $code ) {
+    $id = function_exists( 'wc_get_coupon_id_by_code' ) ? wc_get_coupon_id_by_code( $code ) : 0;
+    return $id && 'publish' === get_post_status( $id ) ? (int) $id : 0;
+}
+
 function posu_store_parse_rules( $rows, &$error ) {
     $error = '';
     $result = array( 'rules' => array(), 'access' => array() );
@@ -13,7 +22,8 @@ function posu_store_parse_rules( $rows, &$error ) {
     foreach ( array_values( $rows ) as $index => $row ) {
         $template = is_string( $row['template'] ?? null ) ? trim( $row['template'] ) : '';
         $origin = is_string( $row['origins'] ?? null ) ? strtolower( trim( $row['origins'] ) ) : '';
-        if ( '' === $template && '' === $origin ) { continue; }
+        $code = is_string( $row['coupon'] ?? null ) ? trim( $row['coupon'] ) : '';
+        if ( '' === $template && '' === $origin && '' === $code ) { continue; }
         $prefix = sprintf( posu_t( 'Tienda %d. ', 'Store %d. ' ), $index + 1 );
         if ( preg_match( '~^\[elementor-template\s+id\s*=\s*(["\']?)([1-9][0-9]*)\1\s*/?\]$~D', $template, $match ) ) {
             $template = $match[2];
@@ -42,7 +52,14 @@ function posu_store_parse_rules( $rows, &$error ) {
             $error = $prefix . posu_t( 'Máximo 3000 caracteres de URL por plantilla.', 'Maximum 3000 URL characters per template.' );
             break;
         }
-        $result['rules'][] = array( 'template' => '[elementor-template id="' . $id . '"]', 'origins' => $origin );
+        if ( '' !== $code ) {
+            $code = function_exists( 'wc_format_coupon_code' ) ? wc_format_coupon_code( sanitize_text_field( $code ) ) : '';
+            if ( '' === $code || ! posu_store_coupon_id( $code ) ) {
+                $error = $prefix . posu_t( 'Indica un cupón publicado de WooCommerce o deja el campo vacío.', 'Enter a published WooCommerce coupon or leave the field blank.' );
+                break;
+            }
+        }
+        $result['rules'][] = array( 'template' => '[elementor-template id="' . $id . '"]', 'origins' => $origin, 'coupon' => $code );
     }
     return $result;
 }
@@ -70,7 +87,7 @@ function posu_store_admin( $settings ) {
     // Older versions saved several origins per template. Split only stored values.
     foreach ( $settings['rules'] as $rule ) {
         foreach ( preg_split( '/[\r\n,]+/', $rule['origins'], -1, PREG_SPLIT_NO_EMPTY ) as $origin ) {
-            $rules[] = array( 'template' => $rule['template'], 'origins' => trim( $origin ) );
+            $rules[] = array( 'template' => $rule['template'], 'origins' => trim( $origin ), 'coupon' => $rule['coupon'] ?? '' );
         }
     }
     // Read the existing MU integration before taking over its allowlist.
@@ -92,6 +109,7 @@ function posu_store_admin( $settings ) {
         <?php if ( ! defined( 'PuroOmega\EmbeddedStore\STORE_ACCESS' ) ) : ?>
             <p class="notice notice-warning inline"><?php echo esc_html( posu_t( 'Falta la integración Embedded Store del hosting. Las autorizaciones aún no se aplican.', 'The hosting integration for Embedded Store is missing. Permissions are not yet enforced.' ) ); ?></p>
         <?php endif; ?>
+        <p><?php echo esc_html( posu_t( 'El cupón es opcional. WooCommerce lo aplica cuando el carrito cumple sus condiciones.', 'The coupon is optional. WooCommerce applies it when the cart meets its conditions.' ) ); ?></p>
         <div data-store-list>
         <?php foreach ( $rules as $i => $rule ) : ?>
             <fieldset data-store-row>
@@ -100,6 +118,9 @@ function posu_store_admin( $settings ) {
                 </label>
                 <label><?php echo esc_html( posu_t( 'URL autorizada', 'Allowed URL' ) ); ?>
                     <input type="url" class="large-text" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][origins]" data-store-field="origins" placeholder="https://example.com" value="<?php echo esc_attr( $rule['origins'] ); ?>">
+                </label>
+                <label><?php echo esc_html( posu_t( 'Cupón', 'Coupon' ) ); ?>
+                    <input type="text" class="large-text" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][coupon]" data-store-field="coupon" placeholder="<?php echo esc_attr( posu_t( 'Opcional', 'Optional' ) ); ?>" value="<?php echo esc_attr( $rule['coupon'] ?? '' ); ?>">
                 </label>
                 <div class="posu-store-actions">
                     <button type="button" class="button" data-store-copy data-copied="<?php echo esc_attr( posu_t( 'Copiado', 'Copied' ) ); ?>" title="<?php echo esc_attr( posu_t( 'Copiar iframe adaptable', 'Copy responsive iframe' ) ); ?>">
