@@ -28,8 +28,7 @@
 .posu-cart .pc-pay { padding: 15px 6px; font-size: 14px; }
 .posu-cart .pc-list {
     --pc-edge: max(0px, calc(var(--pc-inset, clamp(10px,6cqw,18px)) - 3px));
-    --pc-grid-columns: var(--pc-columns, 1);
-    display: grid; grid-template-columns: repeat(var(--pc-grid-columns), minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(var(--pc-columns, 1), minmax(0, 1fr));
     grid-auto-rows: max-content; column-gap: 22px; align-content: start;
     position: relative; margin: 16px calc(-1 * var(--pc-edge)) 0 0;
     padding: 0 var(--pc-edge) 0 0; max-height: 850px; overflow-y: auto; overflow-x: hidden;
@@ -41,17 +40,8 @@
 }
 .posu-cart .pc-item { position: relative; margin: 0; padding: 16px 0; border-top: 1px solid #b6c4c0; }
 .posu-cart .pc-item:where(:first-child) { border-top: 0; }
-@media (min-width: 768px) and (max-width: 1024px) {
-    .posu-cart .pc-list { --pc-columns: 2; }
-}
-/* A tablet inside a boxed host page can report a mobile iframe viewport. */
-@media (max-width: 767px) {
-    @container posu-cart (min-width: 460px) {
-        body.puroomega-embed .posu-cart .pc-list { --pc-grid-columns: var(--pc-tablet-columns, 2); }
-    }
-}
 @container posu-cart (min-width: 460px) {
-    .posu-cart .pc-item:where(:nth-child(2)) { border-top-width: calc((2 - var(--pc-grid-columns)) * 1px); }
+    .posu-cart .pc-item:where(:nth-child(2)) { border-top-width: calc((2 - var(--pc-columns, 1)) * 1px); }
     .posu-cart .pc-item { display: flex; flex-direction: column; }
     .posu-cart .pc-item .pc-line { margin-top: auto; padding-top: 10px; }
 }
