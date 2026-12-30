@@ -45,11 +45,18 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
         ) as $id => $label ) {
             $this->add_control( 'show_' . $id, array( 'label' => $label, 'type' => C::SWITCHER, 'default' => 'count' === $id ? '' : 'yes' ) );
         }
+        $this->add_responsive_control( 'product_columns', array(
+            'label' => posu_t( 'Columnas de productos', 'Product columns' ),
+            'type' => C::SELECT, 'separator' => 'before', 'options' => array( '1' => '1', '2' => '2' ),
+            'default' => '1', 'tablet_default' => '2', 'mobile_default' => '1',
+            'description' => posu_t( 'En carritos de menos de 460 px se usa una columna.', 'Carts narrower than 460 px use one column.' ),
+            'selectors' => array( '{{WRAPPER}} .posu-cart .pc-list' => '--pc-columns: {{VALUE}};' ),
+        ) );
         $this->add_responsive_control( 'visible_products', array(
             'label' => posu_t( 'Productos visibles antes del scroll', 'Products before scrolling' ),
-            'type' => C::NUMBER, 'min' => 0, 'step' => 1, 'separator' => 'before',
+            'type' => C::NUMBER, 'min' => 0, 'step' => 1,
             'default' => 3, 'tablet_default' => 2, 'mobile_default' => 2,
-            'description' => posu_t( 'Cada línea cuenta como un producto. Usa 0 para aplicar la altura máxima de Estilo.', 'Each cart line counts as one product. Use 0 for the maximum height under Style.' ),
+            'description' => posu_t( 'Se muestran filas completas. Usa 0 para aplicar la altura máxima de Estilo.', 'Full rows are shown. Use 0 for the maximum height under Style.' ),
             'selectors' => array( '{{WRAPPER}} .posu-cart .pc-list' => '--pc-visible: {{VALUE}};' ),
         ) );
         $this->add_control( 'usage', array( 'type' => C::RAW_HTML, 'raw' => esc_html( posu_t(

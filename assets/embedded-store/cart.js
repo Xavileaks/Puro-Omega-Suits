@@ -30,6 +30,13 @@
         });
     }
 
+    // Keep pointer clicks from leaving a focused quantity button after a stock error.
+    document.addEventListener('mousedown', event => {
+        if (event.button === 0 && event.target.closest('.posu-cart .pc-quantity button.pc-action')) {
+            event.preventDefault();
+        }
+    }, true);
+
     function submitQuantity(input) {
         if (input.reportValidity() && (window.parent === window || !input.closest('#puroomega-store'))) input.form.requestSubmit();
     }
