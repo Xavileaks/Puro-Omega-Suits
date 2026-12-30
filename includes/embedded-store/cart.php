@@ -66,11 +66,13 @@ $checkout = function () use ( $settings, $labels ) {
         <?php endif; ?>
         <?php foreach ( $cart->get_coupons() as $code => $coupon ) :
             $auto = (string) $code === apply_filters( 'posu_store_auto_coupon', '' );
+            $caption = trim( (string) ( $settings['text_discount'] ?? '' ) );
+            if ( '' === $caption ) { $caption = $auto ? posu_t( 'Cupón {codigo}', 'Coupon {codigo}' ) : '{codigo}'; }
             $discount = $cart->get_coupon_discount_amount( $code, ! $cart->display_prices_including_tax() );
             ?>
             <div class="pc-row pc-discount">
-                <span><?php echo esc_html( $auto ? sprintf( posu_t( 'Cupón %s', 'Coupon %s' ), $code ) : $code ); ?></span>
-                <span><?php echo $coupon->get_free_shipping() && ! $discount ? esc_html( posu_t( 'Envío gratuito', 'Free shipping' ) ) : '−' . wp_kses_post( wc_price( $discount ) ); ?></span>
+                <span><?php echo esc_html( str_replace( '{codigo}', (string) $code, $caption ) ); ?></span>
+                <span class="pc-discount-value"><?php echo $coupon->get_free_shipping() && ! $discount ? esc_html( $labels['free_shipping'] ) : '−' . wp_kses_post( wc_price( $discount ) ); ?></span>
                 <?php if ( ! $auto ) : ?>
                 <a class="pc-clear" data-coupon="<?php echo esc_attr( $code ); ?>" href="<?php echo esc_url( add_query_arg( 'remove_coupon', $code, wc_get_cart_url() ) ); ?>" aria-label="<?php echo esc_attr( posu_t( 'Quitar cupón', 'Remove coupon' ) . ' ' . $code ); ?>">×</a>
                 <?php endif; ?>

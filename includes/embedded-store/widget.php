@@ -21,6 +21,7 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
             'count' => posu_t( 'Artículos en el carrito', 'Items in cart' ),
             'coupon' => posu_t( 'Código de descuento', 'Coupon code' ),
             'apply' => posu_t( 'Aplicar', 'Apply' ),
+            'free_shipping' => posu_t( 'Envío gratuito', 'Free shipping' ),
             'shipping' => posu_t( 'Envío', 'Shipping' ),
             'estimate' => posu_t( 'Se calcula al pagar', 'Calculated at checkout' ),
             'total' => 'Total',
@@ -64,8 +65,16 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
             'Use one cart per template. Saving and sharing depend on the active store extensions.' ) ) ) );
         $this->end_controls_section();
         $this->start_controls_section( 'texts', array( 'label' => posu_t( 'Textos y etiquetas', 'Text and labels' ) ) );
+        $discount_label = posu_t( 'Cupón aplicado', 'Applied coupon' );
         foreach ( $labels as $key => $label ) {
             $this->add_control( 'text_' . $key, array( 'label' => $label, 'type' => C::TEXT, 'default' => $label, 'label_block' => true ) );
+            if ( 'apply' === $key ) {
+                $this->add_control( 'text_discount', array(
+                    'label' => $discount_label, 'type' => C::TEXT, 'label_block' => true,
+                    'placeholder' => posu_t( 'Cupón {codigo}', 'Coupon {codigo}' ),
+                    'description' => posu_t( 'Usa {codigo} para mostrar el código real. Deja el campo vacío para mantener el texto original.', 'Use {codigo} to show the actual code. Leave blank to keep the original text.' ),
+                ) );
+            }
         }
         $this->end_controls_section();
         $this->start_controls_section( 'icons', array( 'label' => posu_t( 'Iconos de botones', 'Button icons' ) ) );
@@ -84,7 +93,7 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
             'name' => posu_t( 'Nombre y variante', 'Name and variation' ), 'save' => posu_t( 'Guardar para después', 'Save for later' ),
             'price' => posu_t( 'Precio del producto', 'Item price' ), 'quantity' => posu_t( 'Cantidad', 'Quantity' ),
             'minus' => $labels['minus'], 'plus' => $labels['plus'], 'remove' => $labels['remove'],
-            'coupon' => $labels['coupon'], 'apply' => $labels['apply'], 'shipping' => $labels['shipping'],
+            'coupon' => $labels['coupon'], 'apply' => $labels['apply'], 'discount' => $discount_label, 'shipping' => $labels['shipping'],
             'total' => $labels['total'], 'share' => $labels['share'], 'empty' => $labels['empty'], 'back' => $labels['back'],
         );
         foreach ( $sections as $id => $label ) { $this->style_section( $id, $label ); }
@@ -114,6 +123,14 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
         }
         if ( ! in_array( $id, array( 'image', 'list', 'item' ), true ) ) {
             $this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array( 'name' => $id . '_font', 'selector' => $selector ) );
+        }
+        if ( 'discount' === $id ) {
+            $amount = $selector . ' .pc-discount-value';
+            $this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array(
+                'name' => 'discount_value_font', 'label' => posu_t( 'Tipografía del importe', 'Amount typography' ), 'selector' => $amount,
+            ) );
+            $this->add_control( 'discount_value_color', array( 'label' => posu_t( 'Color del importe', 'Amount color' ),
+                'type' => C::COLOR, 'selectors' => array( $amount => 'color: {{VALUE}};' ) ) );
         }
         if ( $button ) {
             $this->slider( $id . '_icon_size', posu_t( 'Tamaño del icono', 'Icon size' ), $selector . ' .pc-icon', 'font-size', 100 );
