@@ -1,5 +1,35 @@
 (() => {
     'use strict';
+    // The iframe replaces the form on each cart refresh. Keep observers scoped to its lifetime.
+    if (window.customElements && window.ResizeObserver && !customElements.get('posu-cart-limit')) {
+        customElements.define('posu-cart-limit', class extends HTMLElement {
+            connectedCallback() {
+                const list = this.closest('.posu-cart .pc-list');
+                if (!list) return;
+                const items = list.querySelectorAll(':scope > .pc-item');
+                const measure = () => {
+                    const inset = getComputedStyle(list.closest('.pc-box')).paddingRight;
+                    if (list.style.getPropertyValue('--pc-inset') !== inset) list.style.setProperty('--pc-inset', inset);
+                    // This element tracks the responsive Elementor control, including live editor changes.
+                    const count = this.offsetWidth;
+                    let limit = count ? 'none' : '';
+                    if (count && count < items.length) {
+                        const last = items[count - 1];
+                        const css = getComputedStyle(list);
+                        const height = last.offsetTop + last.offsetHeight + parseFloat(css.paddingBottom)
+                            + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+                        limit = height + 'px';
+                    }
+                    if (list.style.maxHeight !== limit) list.style.maxHeight = limit;
+                };
+                this.observer = new ResizeObserver(measure);
+                [this, list, ...items].forEach(node => this.observer.observe(node, {box: 'border-box'}));
+                measure();
+            }
+            disconnectedCallback() { this.observer?.disconnect(); }
+        });
+    }
+
     function submitQuantity(input) {
         if (input.reportValidity() && (window.parent === window || !input.closest('#puroomega-store'))) input.form.requestSubmit();
     }

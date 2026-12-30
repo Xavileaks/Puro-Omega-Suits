@@ -50,9 +50,15 @@
             const code = frame.outerHTML + '\n<script>(' + receiveHeight.toString() + ')(document.currentScript.previousElementSibling);</script>';
             try {
                 await navigator.clipboard.writeText(code);
-                const label = button.textContent;
-                button.textContent = button.dataset.copied;
-                setTimeout(() => { button.textContent = label; }, 1600);
+                const label = button.querySelector('.screen-reader-text');
+                const icon = button.querySelector('.dashicons');
+                label.textContent = button.dataset.copied;
+                icon.classList.replace('dashicons-admin-page', 'dashicons-yes-alt');
+                clearTimeout(button.resetIcon);
+                button.resetIcon = setTimeout(() => {
+                    label.textContent = button.title;
+                    icon.classList.replace('dashicons-yes-alt', 'dashicons-admin-page');
+                }, 1600);
             } catch {
                 const output = row.querySelector('[data-store-snippet]');
                 output.hidden = false;

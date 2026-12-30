@@ -25,8 +25,14 @@
 .posu-cart .pc-icon svg { width: 1em; height: 1em; fill: currentColor; }
 .posu-cart .pc-pay { padding: 15px 6px; font-size: 14px; }
 .posu-cart .pc-list {
-    display: block; margin: 16px 0 0; padding: 0; max-height: 850px; overflow-y: auto;
+    --pc-edge: max(0px, calc(var(--pc-inset, clamp(10px,6cqw,18px)) - 3px));
+    display: block; position: relative; margin: 16px calc(-1 * var(--pc-edge)) 0 0;
+    padding: 0 var(--pc-edge) 0 0; max-height: 850px; overflow-y: auto; overflow-x: hidden;
     border-block: 1px solid #ced7d4; scrollbar-width: thin; scrollbar-color: #718985 transparent;
+}
+.posu-cart posu-cart-limit {
+    position: absolute; top: 0; left: 0; height: 0; width: calc(var(--pc-visible, 3) * 1px);
+    visibility: hidden; pointer-events: none;
 }
 .posu-cart .pc-item { position: relative; margin: 0; padding: 16px 0; border-top: 1px solid #b6c4c0; }
 .posu-cart .pc-item:where(:first-child) { border-top: 0; }

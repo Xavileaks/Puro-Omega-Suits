@@ -54,6 +54,7 @@ $checkout = function () use ( $settings, $labels ) {
                 </div>
             <?php endforeach; ?>
             <input type="hidden" name="update_cart" value="1">
+            <posu-cart-limit aria-hidden="true"></posu-cart-limit>
             <input type="hidden" name="woocommerce-cart-nonce" value="<?php echo esc_attr( wp_create_nonce( 'woocommerce-cart' ) ); ?>">
         </form>
         <?php if ( $show( 'coupon' ) && wc_coupons_enabled() ) : ?>

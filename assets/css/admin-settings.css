@@ -261,6 +261,46 @@
     grid-column: 1 / -1;
 }
 
+[data-posu-stores] { container: posu-stores / inline-size; min-width: 0; }
+[data-posu-stores] [data-store-row] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
+    min-width: 0;
+    margin: 12px 0;
+    padding: 12px 0 0;
+    border: 0;
+    border-top: 1px solid #dcdcde;
+}
+[data-store-row] > label { display: grid; gap: 5px; min-width: 0; line-height: 20px; }
+[data-store-row] .large-text[data-store-field] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px;
+    line-height: 22px;
+}
+[data-store-row] textarea[data-store-field] { resize: vertical; field-sizing: content; max-height: 150px; }
+[data-store-snippet] { grid-column: 1 / -1; }
+.posu-store-actions { display: flex; gap: 6px; margin-top: 25px; }
+.posu-settings-wrap .posu-store-actions .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    margin: 0;
+}
+.posu-settings-wrap .posu-store-actions [data-store-remove].button { color: #b32d2e; border-color: currentColor; }
+@container posu-stores (max-width: 390px) {
+    [data-posu-stores] [data-store-row] { grid-template-columns: minmax(0, 1fr) auto; }
+    [data-store-row] > label:first-child { grid-column: 1 / -1; }
+}
+
 #posu-options-assets_styles {
     container: posu-global-styles / inline-size;
 }

@@ -91,15 +91,22 @@ function posu_store_admin( $settings ) {
         <div data-store-list>
         <?php foreach ( $rules as $i => $rule ) : ?>
             <fieldset data-store-row>
-                <hr>
                 <label><?php echo esc_html( posu_t( 'Plantilla de Elementor', 'Elementor template' ) ); ?>
                     <input type="text" class="large-text" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][template]" data-store-field="template" placeholder='[elementor-template id="123"]' value="<?php echo esc_attr( $rule['template'] ); ?>">
                 </label>
                 <label><?php echo esc_html( posu_t( 'URL autorizadas', 'Allowed URLs' ) ); ?>
-                    <textarea class="large-text" rows="3" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][origins]" data-store-field="origins" placeholder="https://example.com"><?php echo esc_textarea( $rule['origins'] ); ?></textarea>
+                    <textarea class="large-text" rows="1" name="posu_settings[embedded_store][rules][<?php echo (int) $i; ?>][origins]" data-store-field="origins" placeholder="https://example.com"><?php echo esc_textarea( $rule['origins'] ); ?></textarea>
                 </label>
-                <p><button type="button" class="button" data-store-copy data-copied="<?php echo esc_attr( posu_t( 'Copiado', 'Copied' ) ); ?>"><?php echo esc_html( posu_t( 'Copiar iframe adaptable', 'Copy responsive iframe' ) ); ?></button>
-                <button type="button" class="button-link-delete" data-store-remove><?php echo esc_html( posu_t( 'Quitar plantilla', 'Remove template' ) ); ?></button></p>
+                <div class="posu-store-actions">
+                    <button type="button" class="button" data-store-copy data-copied="<?php echo esc_attr( posu_t( 'Copiado', 'Copied' ) ); ?>" title="<?php echo esc_attr( posu_t( 'Copiar iframe adaptable', 'Copy responsive iframe' ) ); ?>">
+                        <span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
+                        <span class="screen-reader-text" aria-live="polite"><?php echo esc_html( posu_t( 'Copiar iframe adaptable', 'Copy responsive iframe' ) ); ?></span>
+                    </button>
+                    <button type="button" class="button" data-store-remove title="<?php echo esc_attr( posu_t( 'Quitar plantilla', 'Remove template' ) ); ?>">
+                        <span class="dashicons dashicons-trash" aria-hidden="true"></span>
+                        <span class="screen-reader-text"><?php echo esc_html( posu_t( 'Quitar plantilla', 'Remove template' ) ); ?></span>
+                    </button>
+                </div>
                 <textarea class="large-text code" aria-label="iframe" rows="4" readonly hidden data-store-snippet></textarea>
             </fieldset>
         <?php endforeach; ?>

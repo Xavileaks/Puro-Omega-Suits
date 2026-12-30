@@ -45,6 +45,13 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
         ) as $id => $label ) {
             $this->add_control( 'show_' . $id, array( 'label' => $label, 'type' => C::SWITCHER, 'default' => 'count' === $id ? '' : 'yes' ) );
         }
+        $this->add_responsive_control( 'visible_products', array(
+            'label' => posu_t( 'Productos visibles antes del scroll', 'Products before scrolling' ),
+            'type' => C::NUMBER, 'min' => 0, 'step' => 1, 'separator' => 'before',
+            'default' => 3, 'tablet_default' => 2, 'mobile_default' => 2,
+            'description' => posu_t( 'Cada línea cuenta como un producto. Usa 0 para aplicar la altura máxima de Estilo.', 'Each cart line counts as one product. Use 0 for the maximum height under Style.' ),
+            'selectors' => array( '{{WRAPPER}} .posu-cart .pc-list' => '--pc-visible: {{VALUE}};' ),
+        ) );
         $this->add_control( 'usage', array( 'type' => C::RAW_HTML, 'raw' => esc_html( posu_t(
             'Usa un carrito por plantilla. Guardar y compartir dependen de las extensiones activas de la tienda.',
             'Use one cart per template. Saving and sharing depend on the active store extensions.' ) ) ) );
@@ -89,7 +96,7 @@ class POSU_Embedded_Cart_Widget extends \Elementor\Widget_Base {
         $button = in_array( $id, array( 'pay', 'apply', 'back', 'share', 'plus', 'minus', 'remove' ), true );
         $this->start_controls_section( 'style_' . $id, array( 'label' => $label, 'tab' => C::TAB_STYLE ) );
         if ( 'list' === $id ) {
-            $this->slider( 'height_list', posu_t( 'Altura máxima', 'Maximum height' ), $selector, 'max-height', 1800 );
+            $this->slider( 'height_list', posu_t( 'Altura máxima (0 productos visibles)', 'Maximum height (0 visible products)' ), $selector, 'max-height', 1800 );
             $this->add_control( 'scroll_color', array( 'label' => posu_t( 'Barra de desplazamiento', 'Scrollbar' ), 'type' => C::COLOR, 'selectors' => array( $selector => 'scrollbar-color: {{VALUE}} transparent;' ) ) );
         }
         if ( 'image' === $id ) {
